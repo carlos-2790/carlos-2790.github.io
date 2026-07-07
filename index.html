@@ -1,0 +1,604 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carlos Yaben — QA Automation Engineer</title>
+<meta name="description" content="Carlos Yaben, QA Automation Engineer. Playwright, TypeScript, Java, Python, API testing, mobile automation.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=IBM+Plex+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a1614;
+    --bg-panel: #0f201c;
+    --bg-panel-raised: #132924;
+    --line: #1e3a33;
+    --line-bright: #2a4f46;
+    --teal: #2dd4bf;
+    --teal-dim: #1a8f7f;
+    --teal-glow: rgba(45, 212, 191, 0.15);
+    --amber: #f5a623;
+    --red-fail: #e5484d;
+    --text: #e8f2ef;
+    --text-dim: #8fa8a2;
+    --text-faint: #5a716b;
+    --mono: 'JetBrains Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.6;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(var(--line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: 48px 48px;
+    opacity: 0.15;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 0 24px;
+    position: relative;
+    z-index: 1;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+
+  /* ===== Terminal top bar ===== */
+  .topbar {
+    border-bottom: 1px solid var(--line);
+    background: var(--bg-panel);
+    position: relative;
+    z-index: 2;
+  }
+  .topbar-inner {
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 13px;
+  }
+  .topbar-dots { display: flex; gap: 7px; }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot.red { background: #e5484d44; border: 1px solid #e5484d; }
+  .dot.amber { background: #f5a62344; border: 1px solid #f5a623; }
+  .dot.green { background: #2dd4bf44; border: 1px solid #2dd4bf; }
+  .topbar-path { color: var(--text-dim); }
+  .topbar-path span { color: var(--teal); }
+
+  /* ===== Hero ===== */
+  .hero {
+    padding: 72px 0 56px;
+    position: relative;
+  }
+  .run-line {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--teal);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 28px;
+  }
+  .run-line .prompt { color: var(--text-faint); }
+  .cursor-blink {
+    display: inline-block;
+    width: 8px;
+    height: 16px;
+    background: var(--teal);
+    animation: blink 1.1s steps(1) infinite;
+  }
+  @keyframes blink { 50% { opacity: 0; } }
+
+  h1.name {
+    font-family: var(--mono);
+    font-weight: 800;
+    font-size: clamp(38px, 7vw, 64px);
+    letter-spacing: -0.02em;
+    line-height: 1.02;
+    color: var(--text);
+  }
+  h1.name .last {
+    color: var(--teal);
+  }
+  .role-line {
+    font-family: var(--mono);
+    font-size: clamp(14px, 2.2vw, 18px);
+    color: var(--text-dim);
+    margin-top: 14px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 0;
+  }
+  .role-line .sep { color: var(--text-faint); margin: 0 10px; }
+
+  .hero-summary {
+    margin-top: 28px;
+    max-width: 620px;
+    color: var(--text-dim);
+    font-size: 15.5px;
+  }
+
+  .hero-meta {
+    margin-top: 32px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .meta-chip {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text-dim);
+    border: 1px solid var(--line-bright);
+    background: var(--bg-panel);
+    padding: 7px 12px;
+    border-radius: 3px;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    text-decoration: none;
+    transition: border-color 0.15s, color 0.15s;
+  }
+  .meta-chip:hover { border-color: var(--teal); color: var(--text); }
+  .meta-chip .k { color: var(--teal); }
+
+  /* ===== Section shell ===== */
+  section { padding: 44px 0; position: relative; }
+  .section-head {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-bottom: 28px;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 14px;
+  }
+  .section-tag {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--teal-dim);
+    background: var(--teal-glow);
+    border: 1px solid var(--teal-dim);
+    padding: 3px 8px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+  }
+  .section-title {
+    font-family: var(--mono);
+    font-size: 22px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .section-count {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    margin-left: auto;
+  }
+
+  /* ===== Suite / Experience ===== */
+  .suite {
+    border: 1px solid var(--line);
+    background: var(--bg-panel);
+    border-radius: 5px;
+    margin-bottom: 14px;
+    overflow: hidden;
+    transition: border-color 0.15s;
+  }
+  .suite:hover { border-color: var(--line-bright); }
+  .suite-head {
+    display: flex;
+    align-items: flex-start;
+    gap: 14px;
+    padding: 16px 18px;
+    cursor: default;
+  }
+  .status-icon {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--teal);
+    background: var(--teal-glow);
+    border: 1px solid var(--teal-dim);
+    padding: 3px 7px;
+    border-radius: 3px;
+    letter-spacing: 0.04em;
+    flex-shrink: 0;
+    margin-top: 3px;
+  }
+  .suite-titles { flex: 1; min-width: 0; }
+  .suite-role {
+    font-weight: 600;
+    font-size: 15.5px;
+    color: var(--text);
+  }
+  .suite-org {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--teal);
+  }
+  .suite-org .sep-slash { color: var(--text-faint); margin: 0 6px; }
+  .suite-date {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--text-faint);
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .badge-current {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--teal);
+    border: 1px solid var(--teal-dim);
+    background: var(--teal-glow);
+    padding: 2px 7px;
+    border-radius: 3px;
+    margin-top: 6px;
+    letter-spacing: 0.03em;
+  }
+  .suite-body {
+    padding: 0 18px 18px 48px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .assertion {
+    font-size: 14px;
+    color: var(--text-dim);
+    display: flex;
+    gap: 10px;
+    line-height: 1.55;
+  }
+  .assertion::before {
+    content: '✓';
+    color: var(--teal-dim);
+    font-family: var(--mono);
+    flex-shrink: 0;
+  }
+
+  /* ===== Skills as test tags ===== */
+  .tag-groups {
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+  }
+  .tag-group-label {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-faint);
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    margin-bottom: 10px;
+  }
+  .tag-row { display: flex; flex-wrap: wrap; gap: 8px; }
+  .tag {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--text-dim);
+    background: var(--bg-panel);
+    border: 1px solid var(--line-bright);
+    padding: 6px 11px;
+    border-radius: 3px;
+  }
+  .tag.core {
+    color: var(--teal);
+    border-color: var(--teal-dim);
+    background: var(--teal-glow);
+  }
+
+  /* ===== Education / timeline compact ===== */
+  .edu-item {
+    display: flex;
+    gap: 16px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--line);
+    font-size: 14px;
+  }
+  .edu-item:last-child { border-bottom: none; }
+  .edu-year {
+    font-family: var(--mono);
+    color: var(--text-faint);
+    width: 52px;
+    flex-shrink: 0;
+  }
+  .edu-title { color: var(--text); font-weight: 600; }
+  .edu-org { color: var(--text-dim); font-size: 13px; }
+
+  /* ===== Footer / contact ===== */
+  .footer {
+    padding: 56px 0 64px;
+    text-align: center;
+  }
+  .footer-prompt {
+    font-family: var(--mono);
+    font-size: 13px;
+    color: var(--text-faint);
+    margin-bottom: 18px;
+  }
+  .footer-cta {
+    font-family: var(--mono);
+    font-size: 26px;
+    font-weight: 700;
+    color: var(--text);
+    margin-bottom: 24px;
+  }
+  .footer-cta .accent { color: var(--teal); }
+  .footer-links { display: flex; justify-content: center; gap: 14px; flex-wrap: wrap; }
+  .footer-links a {
+    font-family: var(--mono);
+    font-size: 13.5px;
+    color: var(--bg);
+    background: var(--teal);
+    padding: 11px 20px;
+    border-radius: 4px;
+    text-decoration: none;
+    font-weight: 600;
+    transition: background 0.15s, transform 0.15s;
+    display: inline-block;
+  }
+  .footer-links a:hover { background: #4de8d1; transform: translateY(-1px); }
+  .footer-links a.secondary {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--line-bright);
+  }
+  .footer-links a.secondary:hover { color: var(--text); border-color: var(--teal); }
+
+  .foot-note {
+    margin-top: 40px;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--text-faint);
+  }
+
+  @media (max-width: 620px) {
+    .suite-head { flex-wrap: wrap; }
+    .suite-date { width: 100%; padding-left: 30px; }
+    .suite-body { padding-left: 30px; }
+    .topbar-inner { font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="topbar-dots">
+      <div class="dot red"></div>
+      <div class="dot amber"></div>
+      <div class="dot green"></div>
+    </div>
+    <div class="topbar-path">~/<span>carlos-yaben</span>/portfolio.spec.ts</div>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="run-line">
+      <span class="prompt">$</span> npx run-portfolio --engineer<span class="cursor-blink"></span>
+    </div>
+    <h1 class="name">CARLOS<br><span class="last">YABEN</span></h1>
+    <div class="role-line">
+      QA Automation Engineer <span class="sep">/</span> Java Backend Developer
+    </div>
+    <p class="hero-summary">
+      Más de 4 años probando y automatizando software fintech en entornos ágiles. Diseño frameworks E2E y de API desde cero, construyo herramientas internas en Java para orquestar flujos completos, e integro IA en el día a día de testing — desde generación de scripts hasta análisis de logs.
+    </p>
+    <div class="hero-meta">
+      <a class="meta-chip" href="mailto:carlosyaben@gmail.com"><span class="k">mail</span> carlosyaben@gmail.com</a>
+      <a class="meta-chip" href="https://linkedin.com/in/carlos-yaben" target="_blank" rel="noopener"><span class="k">in</span> linkedin.com/in/carlos-yaben</a>
+      <span class="meta-chip"><span class="k">loc</span> Montevideo, Uruguay</span>
+    </div>
+  </section>
+
+  <section id="experience">
+    <div class="section-head">
+      <span class="section-tag">describe()</span>
+      <span class="section-title">Experiencia</span>
+      <span class="section-count">5 suites</span>
+    </div>
+
+    <div class="suite current">
+      <div class="suite-head">
+        <span class="status-icon">PASS</span>
+        <div class="suite-titles">
+          <div class="suite-role">QA Automation Engineer &amp; Java Backend Developer</div>
+          <div class="suite-org">Paigo</div>
+        </div>
+        <div class="suite-date">ene 2026 — presente<br><span class="badge-current">actual</span></div>
+      </div>
+      <div class="suite-body">
+        <div class="assertion">Automatización E2E de app móvil con TypeScript y Playwright</div>
+        <div class="assertion">Diseño y construcción de una herramienta backend en Java que consolida llamadas REST API y consultas SQL antes dispersas entre Postman y clientes de base de datos</div>
+        <div class="assertion">Herramienta CLI que orquesta flujos fintech completos: alta de usuario, creación de préstamos, órdenes de compra, cashout y pagos</div>
+        <div class="assertion">Reducción significativa del tiempo de regresión manual al reemplazar coordinación multi-herramienta por un único programa ejecutable</div>
+        <div class="assertion">Arquitectura en capas, principios OOP y clean code para un componente mantenible y extensible</div>
+      </div>
+    </div>
+
+    <div class="suite">
+      <div class="suite-head">
+        <span class="status-icon">PASS</span>
+        <div class="suite-titles">
+          <div class="suite-role">QA Automation Engineer</div>
+          <div class="suite-org">Scanntech</div>
+        </div>
+        <div class="suite-date">ene 2025 — ene 2026</div>
+      </div>
+      <div class="suite-body">
+        <div class="assertion">Testing E2E con JavaScript, Cypress y Playwright</div>
+        <div class="assertion">Scripts de automatización de API con Postman y REST Assured</div>
+        <div class="assertion">Desarrollo de tests de integración con Playwright y REST Assured</div>
+        <div class="assertion">Refactor de código asistido con IA vía Cursor IDE</div>
+        <div class="assertion">Documentación y testing de API con Swagger, tracking en Jira</div>
+      </div>
+    </div>
+
+    <div class="suite">
+      <div class="suite-head">
+        <span class="status-icon">PASS</span>
+        <div class="suite-titles">
+          <div class="suite-role">QA Automation Engineer</div>
+          <div class="suite-org">Nerdo Solutions</div>
+        </div>
+        <div class="suite-date">jul 2024 — dic 2024</div>
+      </div>
+      <div class="suite-body">
+        <div class="assertion">Testing automatizado E2E con TypeScript y Python</div>
+        <div class="assertion">Testing BDD con Cucumber y reportes legibles para negocio</div>
+        <div class="assertion">Automatización de API REST con SuperTest y validaciones complejas</div>
+        <div class="assertion">Mocking de datos y configuración de entornos de test locales</div>
+      </div>
+    </div>
+
+    <div class="suite">
+      <div class="suite-head">
+        <span class="status-icon">PASS</span>
+        <div class="suite-titles">
+          <div class="suite-role">QA Automation Engineer</div>
+          <div class="suite-org">Improntus</div>
+        </div>
+        <div class="suite-date">abr 2023 — jun 2023</div>
+      </div>
+      <div class="suite-body">
+        <div class="assertion">Automatización de tareas y testing de aplicación web</div>
+        <div class="assertion">Creación de casos de test funcionales</div>
+      </div>
+    </div>
+
+    <div class="suite">
+      <div class="suite-head">
+        <span class="status-icon">PASS</span>
+        <div class="suite-titles">
+          <div class="suite-role">QA Automation Engineer</div>
+          <div class="suite-org">Wabi Project</div>
+        </div>
+        <div class="suite-date">ago 2021 — ene 2023</div>
+      </div>
+      <div class="suite-body">
+        <div class="assertion">Testing automatizado con Katalon Studio (Java, Groovy, Selenium, Appium)</div>
+        <div class="assertion">Automatización de aplicaciones móviles</div>
+        <div class="assertion">Gestión de entornos de automatización y Git bajo Scrum</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="skills">
+    <div class="section-head">
+      <span class="section-tag">config</span>
+      <span class="section-title">Stack técnico</span>
+      <span class="section-count">27 deps</span>
+    </div>
+    <div class="tag-groups">
+      <div>
+        <div class="tag-group-label">Testing &amp; automatización</div>
+        <div class="tag-row">
+          <span class="tag core">Playwright</span>
+          <span class="tag core">Cypress</span>
+          <span class="tag core">Pytest</span>
+          <span class="tag">Selenium</span>
+          <span class="tag">Appium</span>
+          <span class="tag">Cucumber / BDD</span>
+          <span class="tag">SuperTest</span>
+          <span class="tag">Jest</span>
+        </div>
+      </div>
+      <div>
+        <div class="tag-group-label">Lenguajes</div>
+        <div class="tag-row">
+          <span class="tag core">TypeScript</span>
+          <span class="tag core">Java</span>
+          <span class="tag core">Python</span>
+          <span class="tag">JavaScript</span>
+          <span class="tag">C#</span>
+        </div>
+      </div>
+      <div>
+        <div class="tag-group-label">API &amp; backend</div>
+        <div class="tag-row">
+          <span class="tag core">REST</span>
+          <span class="tag">Postman</span>
+          <span class="tag">Swagger</span>
+          <span class="tag">NestJS</span>
+          <span class="tag">.NET</span>
+          <span class="tag">SQL</span>
+        </div>
+      </div>
+      <div>
+        <div class="tag-group-label">Frontend &amp; frameworks</div>
+        <div class="tag-row">
+          <span class="tag">React</span>
+          <span class="tag">Angular</span>
+        </div>
+      </div>
+      <div>
+        <div class="tag-group-label">Herramientas &amp; workflow</div>
+        <div class="tag-row">
+          <span class="tag">Docker</span>
+          <span class="tag">Git / GitHub</span>
+          <span class="tag">Jira</span>
+          <span class="tag">Scrum</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="education">
+    <div class="section-head">
+      <span class="section-tag">setup()</span>
+      <span class="section-title">Formación</span>
+    </div>
+    <div class="edu-item">
+      <div class="edu-year">2018</div>
+      <div>
+        <div class="edu-title">Java Jr. Programmer</div>
+        <div class="edu-org">BIOS Systems &amp; Technology School</div>
+      </div>
+    </div>
+    <div class="edu-item">
+      <div class="edu-year">2015</div>
+      <div>
+        <div class="edu-title">Analista de Sistemas (1er año)</div>
+        <div class="edu-org">BIOS Systems &amp; Technology School</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="footer">
+    <div class="footer-prompt">$ contact --carlos --response-time "&lt; 24h"</div>
+    <div class="footer-cta">¿Hablamos de tu <span class="accent">próximo proyecto</span>?</div>
+    <div class="footer-links">
+      <a href="mailto:carlosyaben@gmail.com">Escribime</a>
+      <a class="secondary" href="https://linkedin.com/in/carlos-yaben" target="_blank" rel="noopener">LinkedIn</a>
+    </div>
+    <div class="foot-note">Montevideo, Uruguay — Español (nativo) / English (intermediate)</div>
+  </section>
+
+</div>
+
+</body>
+</html>
